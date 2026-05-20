@@ -1,0 +1,1040 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LendFlow UGX - Complete Lending System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a8e2d 0%, #f5a623 100%);
+            min-height: 100vh;
+        }
+
+        .auth-container {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .auth-card {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .auth-card h2 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .auth-card input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        .auth-card button {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #1a8e2d 0%, #f5a623 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .switch-auth {
+            text-align: center;
+            margin-top: 20px;
+            color: #666;
+            cursor: pointer;
+        }
+
+        .switch-auth span {
+            color: #1a8e2d;
+            font-weight: bold;
+        }
+
+        .app-container {
+            display: none;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            background: linear-gradient(135deg, #1a8e2d 0%, #f5a623 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .user-info {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .balance {
+            font-size: 20px;
+            font-weight: bold;
+            color: #1a8e2d;
+        }
+
+        .logout-btn, .nav-btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .logout-btn {
+            background: #dc3545;
+            color: white;
+        }
+
+        .nav-btn {
+            background: #1a8e2d;
+            color: white;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .card h3 {
+            margin-bottom: 20px;
+            color: #333;
+            border-bottom: 2px solid #1a8e2d;
+            padding-bottom: 10px;
+        }
+
+        .loan-card {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            border-left: 4px solid #1a8e2d;
+        }
+
+        .loan-card.overdue {
+            border-left-color: #dc3545;
+            background: #fff5f5;
+        }
+
+        .interest-badge {
+            background: #f5a623;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-size: 12px;
+            display: inline-block;
+        }
+
+        .limit-badge {
+            background: #1a8e2d;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-size: 12px;
+            display: inline-block;
+        }
+
+        .transaction-list, .repayment-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .transaction-item, .repayment-item {
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .credit { color: #1a8e2d; }
+        .debit { color: #dc3545; }
+        .pending { color: #f5a623; font-weight: bold; }
+        .approved { color: #1a8e2d; }
+        .rejected { color: #dc3545; }
+
+        .repay-form {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .repay-form input, .repay-form select {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+        }
+
+        .repay-form button {
+            background: #1a8e2d;
+            color: white;
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .users-table {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            background: #f8f9fa;
+            font-weight: bold;
+        }
+
+        .admin-controls {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+
+        .admin-controls input {
+            width: 100px;
+            padding: 5px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+
+        .admin-controls button {
+            padding: 5px 10px;
+            background: #1a8e2d;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .delete-btn {
+            background: #dc3545 !important;
+        }
+
+        .approve-btn {
+            background: #1a8e2d !important;
+        }
+
+        .reject-btn {
+            background: #f5a623 !important;
+        }
+
+        .late-fee {
+            color: #dc3545;
+            font-weight: bold;
+        }
+
+        .alert {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 12px 20px;
+            border-radius: 8px;
+            display: none;
+            z-index: 1000;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            background: rgba(255,255,255,0.2);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            color: white;
+        }
+
+        .tab.active {
+            background: white;
+            color: #1a8e2d;
+        }
+
+        .amount-large {
+            font-size: 36px;
+            font-weight: bold;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .progress-bar {
+            background: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .progress-fill {
+            background: #1a8e2d;
+            height: 20px;
+            transition: width 0.3s;
+        }
+
+        .progress-fill.warning {
+            background: #f5a623;
+        }
+
+        .progress-fill.danger {
+            background: #dc3545;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="authContainer" class="auth-container">
+        <div class="auth-card">
+            <h2>🇺🇬 LendFlow UGX</h2>
+            <input type="text" id="loginUsername" placeholder="Username">
+            <input type="password" id="loginPassword" placeholder="Password">
+            <button onclick="handleLogin()">Login</button>
+            <div class="switch-auth" onclick="showRegister()">
+                Don't have an account? <span>Register here</span>
+            </div>
+            <div id="authMessage" style="margin-top: 10px; color: red; text-align: center;"></div>
+        </div>
+    </div>
+
+    <div id="appContainer" class="app-container">
+        <div class="header">
+            <div class="logo">🇺🇬 LendFlow UGX - 25% Interest</div>
+            <div class="user-info">
+                <span id="userName"></span>
+                <span class="balance" id="userBalance">UGX 0</span>
+                <button class="nav-btn" onclick="showSection('dashboard')">Dashboard</button>
+                <button class="nav-btn" onclick="showSection('repay')">💳 Repay</button>
+                <button class="logout-btn" onclick="logout()">Logout</button>
+            </div>
+        </div>
+
+        <div id="dashboardSection">
+            <div class="dashboard-grid">
+                <div class="card">
+                    <h3>📊 Your Balance</h3>
+                    <div class="amount-large" id="balanceDisplay">UGX 0</div>
+                </div>
+
+                <div class="card">
+                    <h3>💰 Your Loan Limit</h3>
+                    <div class="amount-large" id="loanLimitDisplay">UGX 0</div>
+                    <div id="limitProgress"></div>
+                    <p style="text-align: center; font-size: 14px;" id="borrowedDisplay">Borrowed: UGX 0</p>
+                </div>
+
+                <div class="card">
+                    <h3>⚠️ Late Fees Owed</h3>
+                    <div class="amount-large" style="color: #dc3545;" id="lateFeesDisplay">UGX 0</div>
+                </div>
+
+                <div class="card">
+                    <h3>📋 Your Active Loans <span class="interest-badge">25% Interest</span></h3>
+                    <div id="loansList" class="repayment-list">
+                        <p>Loading...</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>📜 Recent Transactions</h3>
+                    <div id="transactionList" class="transaction-list">
+                        <p style="color: #999;">No transactions yet</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>📝 Your Repayment History</h3>
+                    <div id="userRepaymentList" class="repayment-list">
+                        <p style="color: #999;">No repayments yet</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="repaySection" style="display: none;">
+            <div class="card">
+                <h3>💸 Submit Repayment (MTN or Airtel)</h3>
+                <p style="margin-bottom: 15px; color: #666;">After sending money via MTN or Airtel, enter your payment details below.</p>
+                <div class="repay-form">
+                    <select id="repayProvider">
+                        <option value="MTN">📱 MTN Mobile Money</option>
+                        <option value="Airtel">📱 Airtel Money</option>
+                    </select>
+                    <input type="text" id="repayPhone" placeholder="Your Phone Number (e.g., 0777123456)">
+                    <input type="number" id="repayAmount" placeholder="Amount Paid (UGX)">
+                    <input type="text" id="repayTransactionId" placeholder="Transaction ID / Reference Number">
+                    <button onclick="submitRepayment()">Submit Repayment Request</button>
+                </div>
+            </div>
+            
+            <div class="card" style="margin-top: 20px;">
+                <h3>📋 Your Recent Repayment Requests</h3>
+                <div id="userRepaymentHistory" class="repayment-list">
+                    <p style="color: #999;">Loading...</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="adminPanel" style="display: none;">
+            <div class="tabs">
+                <button class="tab active" onclick="showAdminTab('users')">👥 Users & Limits</button>
+                <button class="tab" onclick="showAdminTab('loans')">💰 Create Loan</button>
+                <button class="tab" onclick="showAdminTab('pending')">⏳ Pending Repayments</button>
+                <button class="tab" onclick="showAdminTab('latefees')">⚠️ Late Fees</button>
+                <button class="tab" onclick="showAdminTab('history')">📜 History</button>
+            </div>
+
+            <div id="adminUsersTab">
+                <div class="card">
+                    <h3>👥 User Management - Set Loan Limits & Control Balances</h3>
+                    <div class="users-table">
+                        <table id="usersTable">
+                            <thead>
+                                <tr><th>ID</th><th>Name</th><th>Phone</th><th>Balance</th><th>Loan Limit</th><th>Borrowed</th><th>Set Limit</th><th>Adjust Balance</th><th>Action</th></tr>
+                            </thead>
+                            <tbody id="usersTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="adminLoansTab" style="display: none;">
+                <div class="card">
+                    <h3>💰 Create New Loan (25% Interest)</h3>
+                    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                        <select id="loanUserId" style="padding: 10px; flex:1;"></select>
+                        <input type="number" id="loanAmount" placeholder="Amount (UGX)" style="padding: 10px; flex:1;">
+                        <input type="date" id="loanDueDate" style="padding: 10px; flex:1;">
+                        <button onclick="createLoan()" style="padding: 10px; background: #1a8e2d; color: white; border: none; border-radius: 8px;">Create Loan</button>
+                        <button onclick="calculateLateFees()" style="padding: 10px; background: #f5a623; color: white; border: none; border-radius: 8px;">⚡ Apply Late Fees</button>
+                    </div>
+                    <div id="loanWarning" style="margin-top: 10px; color: #dc3545; display: none;"></div>
+                </div>
+                <div class="card" style="margin-top: 20px;">
+                    <h3>📋 All Active Loans</h3>
+                    <div id="allLoansList" class="repayment-list">Loading...</div>
+                </div>
+            </div>
+
+            <div id="adminPendingTab" style="display: none;">
+                <div class="card">
+                    <h3>⏳ Pending Repayments</h3>
+                    <div id="pendingRepaymentsList" class="repayment-list">Loading...</div>
+                </div>
+            </div>
+
+            <div id="adminLateFeesTab" style="display: none;">
+                <div class="card">
+                    <h3>⚠️ Unpaid Late Fees</h3>
+                    <div id="lateFeesList" class="repayment-list">Loading...</div>
+                </div>
+            </div>
+
+            <div id="adminHistoryTab" style="display: none;">
+                <div class="card">
+                    <h3>📜 All Repayment History</h3>
+                    <div id="allRepaymentsList" class="repayment-list">Loading...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="alert" class="alert"></div>
+
+    <script>
+        let currentUser = null;
+
+        function formatUGX(amount) {
+            return 'UGX ' + amount.toLocaleString();
+        }
+
+        function showAlert(message, type) {
+            const alert = document.getElementById('alert');
+            alert.textContent = message;
+            alert.className = `alert alert-${type}`;
+            alert.style.display = 'block';
+            setTimeout(() => alert.style.display = 'none', 4000);
+        }
+
+        async function handleLogin() {
+            const username = document.getElementById('loginUsername').value;
+            const password = document.getElementById('loginPassword').value;
+            const response = await fetch('/api/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, password })
+            });
+            const data = await response.json();
+            if (data.success) {
+                localStorage.setItem('isAdmin', data.isAdmin);
+                loadApp();
+            } else {
+                document.getElementById('authMessage').textContent = data.error;
+            }
+        }
+
+        async function handleRegister() {
+            const username = document.getElementById('regUsername').value;
+            const password = document.getElementById('regPassword').value;
+            const fullname = document.getElementById('regFullname').value;
+            const email = document.getElementById('regEmail').value;
+            const phone = document.getElementById('regPhone').value;
+            const response = await fetch('/api/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, password, fullname, email, phone })
+            });
+            const data = await response.json();
+            if (data.success) {
+                showAlert('Registration successful! Please login.', 'success');
+                showLogin();
+            } else {
+                document.getElementById('authMessage').textContent = data.error;
+            }
+        }
+
+        function showRegister() {
+            document.querySelector('.auth-card').innerHTML = `
+                <h2>🇺🇬 Register</h2>
+                <input type="text" id="regFullname" placeholder="Full Name">
+                <input type="text" id="regEmail" placeholder="Email">
+                <input type="text" id="regPhone" placeholder="Phone Number">
+                <input type="text" id="regUsername" placeholder="Username">
+                <input type="password" id="regPassword" placeholder="Password">
+                <button onclick="handleRegister()">Register</button>
+                <div class="switch-auth" onclick="showLogin()">Already have an account? <span>Login here</span></div>
+                <div id="authMessage" style="margin-top: 10px; color: red; text-align: center;"></div>
+            `;
+        }
+
+        function showLogin() {
+            document.querySelector('.auth-card').innerHTML = `
+                <h2>🇺🇬 Login</h2>
+                <input type="text" id="loginUsername" placeholder="Username">
+                <input type="password" id="loginPassword" placeholder="Password">
+                <button onclick="handleLogin()">Login</button>
+                <div class="switch-auth" onclick="showRegister()">Don't have an account? <span>Register here</span></div>
+                <div id="authMessage" style="margin-top: 10px; color: red; text-align: center;"></div>
+            `;
+        }
+
+        function showSection(section) {
+            document.getElementById('dashboardSection').style.display = section === 'dashboard' ? 'block' : 'none';
+            document.getElementById('repaySection').style.display = section === 'repay' ? 'block' : 'none';
+            if (section === 'repay') loadUserRepayments();
+        }
+
+        function showAdminTab(tab) {
+            document.getElementById('adminUsersTab').style.display = tab === 'users' ? 'block' : 'none';
+            document.getElementById('adminLoansTab').style.display = tab === 'loans' ? 'block' : 'none';
+            document.getElementById('adminPendingTab').style.display = tab === 'pending' ? 'block' : 'none';
+            document.getElementById('adminLateFeesTab').style.display = tab === 'latefees' ? 'block' : 'none';
+            document.getElementById('adminHistoryTab').style.display = tab === 'history' ? 'block' : 'none';
+            
+            if (tab === 'loans') loadAllLoans();
+            if (tab === 'pending') loadPendingRepayments();
+            if (tab === 'latefees') loadAllLateFees();
+            if (tab === 'history') loadAllRepayments();
+            
+            document.querySelectorAll('.tab').forEach((btn, i) => {
+                btn.classList.remove('active');
+                if (btn.innerText.includes(tab === 'users' ? 'Users' : tab === 'loans' ? 'Create' : tab === 'pending' ? 'Pending' : tab === 'latefees' ? 'Late' : 'History')) {
+                    btn.classList.add('active');
+                }
+            });
+        }
+
+        async function loadApp() {
+            const response = await fetch('/api/me');
+            if (response.status === 401) {
+                document.getElementById('authContainer').style.display = 'flex';
+                document.getElementById('appContainer').style.display = 'none';
+                return;
+            }
+            currentUser = await response.json();
+            document.getElementById('authContainer').style.display = 'none';
+            document.getElementById('appContainer').style.display = 'block';
+            document.getElementById('userName').textContent = currentUser.fullname;
+            document.getElementById('userBalance').textContent = formatUGX(currentUser.balance);
+            document.getElementById('balanceDisplay').innerHTML = formatUGX(currentUser.balance);
+            document.getElementById('loanLimitDisplay').innerHTML = formatUGX(currentUser.loan_limit || 0);
+            document.getElementById('borrowedDisplay').innerHTML = `Borrowed: ${formatUGX(currentUser.total_borrowed || 0)}`;
+            
+            // Show progress bar for loan limit usage
+            if (currentUser.loan_limit > 0) {
+                const percentUsed = ((currentUser.total_borrowed || 0) / currentUser.loan_limit) * 100;
+                let progressClass = '';
+                if (percentUsed >= 90) progressClass = 'danger';
+                else if (percentUsed >= 70) progressClass = 'warning';
+                document.getElementById('limitProgress').innerHTML = `
+                    <div class="progress-bar">
+                        <div class="progress-fill ${progressClass}" style="width: ${Math.min(percentUsed, 100)}%"></div>
+                    </div>
+                    <p style="font-size: 12px; text-align: center;">${percentUsed.toFixed(1)}% of limit used</p>
+                `;
+            } else {
+                document.getElementById('limitProgress').innerHTML = '<p style="font-size: 12px; text-align: center;">No loan limit set. Contact admin.</p>';
+            }
+            
+            if (currentUser.is_admin) {
+                document.getElementById('adminPanel').style.display = 'block';
+                loadAdminUsers();
+                loadUserSelect();
+            } else {
+                document.getElementById('adminPanel').style.display = 'none';
+            }
+            
+            loadTransactions();
+            loadUserRepayments();
+            loadUserLoans();
+            loadLateFeesSummary();
+        }
+
+        async function loadUserLoans() {
+            const response = await fetch('/api/my-loans');
+            const loans = await response.json();
+            const container = document.getElementById('loansList');
+            
+            if (loans.length === 0) {
+                container.innerHTML = '<p>No active loans</p>';
+                return;
+            }
+            
+            container.innerHTML = loans.map(loan => {
+                const isOverdue = loan.is_overdue;
+                return `
+                    <div class="loan-card ${isOverdue ? 'overdue' : ''}">
+                        <div><strong>Principal:</strong> ${formatUGX(loan.principal)}</div>
+                        <div><strong>Interest (25%):</strong> ${formatUGX(loan.interest_amount)}</div>
+                        <div><strong>Total Due:</strong> ${formatUGX(loan.total_due)}</div>
+                        <div><strong>Remaining:</strong> ${formatUGX(loan.remaining_balance)}</div>
+                        <div><strong>Due Date:</strong> ${loan.due_date}</div>
+                        <div><strong>Status:</strong> <span class="status ${isOverdue ? 'overdue' : 'active'}">${isOverdue ? `⚠️ OVERDUE (${loan.days_overdue} days)` : 'Active'}</span></div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function loadLateFeesSummary() {
+            const response = await fetch('/api/late-fees-summary');
+            const data = await response.json();
+            document.getElementById('lateFeesDisplay').innerHTML = formatUGX(data.totalLateFees);
+        }
+
+        async function loadTransactions() {
+            const response = await fetch('/api/transactions');
+            const transactions = await response.json();
+            const container = document.getElementById('transactionList');
+            if (transactions.length === 0) {
+                container.innerHTML = '<p style="color: #999;">No transactions yet</p>';
+                return;
+            }
+            container.innerHTML = transactions.map(t => `
+                <div class="transaction-item">
+                    <span>${t.description}</span>
+                    <span class="${t.amount >= 0 ? 'credit' : 'debit'}">${t.amount >= 0 ? '+' : ''}${formatUGX(Math.abs(t.amount))}</span>
+                    <small>${new Date(t.created_at).toLocaleDateString()}</small>
+                </div>
+            `).join('');
+        }
+
+        async function loadUserRepayments() {
+            const response = await fetch('/api/my-repayments');
+            const repayments = await response.json();
+            const container = document.getElementById('userRepaymentList');
+            const historyContainer = document.getElementById('userRepaymentHistory');
+            const html = repayments.map(r => `
+                <div class="repayment-item">
+                    <span>${r.provider} - ${r.transaction_id}</span>
+                    <span>${formatUGX(r.amount)}</span>
+                    <span class="${r.status}">${r.status.toUpperCase()}</span>
+                    <small>${new Date(r.created_at).toLocaleDateString()}</small>
+                </div>
+            `).join('');
+            if (container) container.innerHTML = html || '<p>No repayments yet</p>';
+            if (historyContainer) historyContainer.innerHTML = html || '<p>No repayments yet</p>';
+        }
+
+        async function submitRepayment() {
+            const provider = document.getElementById('repayProvider').value;
+            const phoneNumber = document.getElementById('repayPhone').value;
+            const amount = parseFloat(document.getElementById('repayAmount').value);
+            const transactionId = document.getElementById('repayTransactionId').value;
+            
+            if (!phoneNumber || !amount || !transactionId) {
+                showAlert('Please fill all fields', 'error');
+                return;
+            }
+            
+            const response = await fetch('/api/repay', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ amount, phoneNumber, provider, transactionId })
+            });
+            const data = await response.json();
+            if (data.success) {
+                showAlert(data.message, 'success');
+                document.getElementById('repayPhone').value = '';
+                document.getElementById('repayAmount').value = '';
+                document.getElementById('repayTransactionId').value = '';
+                loadUserRepayments();
+            } else {
+                showAlert(data.error, 'error');
+            }
+        }
+
+        async function loadAdminUsers() {
+            const response = await fetch('/api/admin/users');
+            const users = await response.json();
+            const tbody = document.getElementById('usersTableBody');
+            tbody.innerHTML = users.map(user => `
+                <tr>
+                    <td>${user.id}</td>
+                    <td>${user.fullname}<br><small>@${user.username}</small></td>
+                    <td>${user.phone || '-'}</td>
+                    <td id="balance-${user.id}">${formatUGX(user.balance)}</td>
+                    <td id="limit-${user.id}">${formatUGX(user.loan_limit || 0)}<br><small>Borrowed: ${formatUGX(user.total_borrowed || 0)}</small></td>
+                    <td id="borrowed-${user.id}">${formatUGX(user.total_borrowed || 0)}</td>
+                    <td class="admin-controls">
+                        <input type="number" id="newlimit-${user.id}" placeholder="Limit UGX" style="width:100px">
+                        <button onclick="setLoanLimit(${user.id})">Set Limit</button>
+                    </td>
+                    <td class="admin-controls">
+                        <input type="number" id="amount-${user.id}" placeholder="+/- UGX" style="width:100px">
+                        <input type="text" id="desc-${user.id}" placeholder="Reason" style="width:80px">
+                        <button onclick="updateBalance(${user.id})">Apply</button>
+                        ${!user.is_admin ? `<button class="delete-btn" onclick="deleteUser(${user.id})">Del</button>` : ''}
+                    </td>
+                 </tr>
+            `).join('');
+        }
+
+        async function setLoanLimit(userId) {
+            const loanLimit = parseFloat(document.getElementById(`newlimit-${userId}`).value);
+            if (isNaN(loanLimit)) {
+                showAlert('Enter a valid loan limit amount', 'error');
+                return;
+            }
+            
+            const response = await fetch('/api/admin/set-loan-limit', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ userId, loanLimit })
+            });
+            const data = await response.json();
+            if (data.success) {
+                showAlert(data.message, 'success');
+                loadAdminUsers();
+                if (currentUser.id === userId) {
+                    currentUser.loan_limit = loanLimit;
+                    document.getElementById('loanLimitDisplay').innerHTML = formatUGX(loanLimit);
+                }
+            } else {
+                showAlert(data.error, 'error');
+            }
+        }
+
+        async function loadUserSelect() {
+            const response = await fetch('/api/admin/users');
+            const users = await response.json();
+            const select = document.getElementById('loanUserId');
+            select.innerHTML = users.filter(u => !u.is_admin).map(u => 
+                `<option value="${u.id}">${u.fullname} | Limit: ${formatUGX(u.loan_limit)} | Borrowed: ${formatUGX(u.total_borrowed)}</option>`
+            ).join('');
+        }
+
+        async function createLoan() {
+            const userId = document.getElementById('loanUserId').value;
+            const amount = parseFloat(document.getElementById('loanAmount').value);
+            const dueDate = document.getElementById('loanDueDate').value;
+            const warningDiv = document.getElementById('loanWarning');
+            
+            if (!userId || !amount || !dueDate) {
+                showAlert('Please fill all fields', 'error');
+                return;
+            }
+            
+            warningDiv.style.display = 'none';
+            
+            const response = await fetch('/api/admin/create-loan', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ userId, amount, dueDate })
+            });
+            const data = await response.json();
+            if (data.success) {
+                showAlert(data.message, 'success');
+                document.getElementById('loanAmount').value = '';
+                document.getElementById('loanDueDate').value = '';
+                loadAllLoans();
+                loadAdminUsers();
+                if (currentUser.id == userId) loadUserLoans();
+            } else {
+                warningDiv.style.display = 'block';
+                warningDiv.innerHTML = data.error;
+                showAlert(data.error, 'error');
+            }
+        }
+
+        async function loadAllLoans() {
+            const response = await fetch('/api/admin/loans');
+            const loans = await response.json();
+            const container = document.getElementById('allLoansList');
+            const today = new Date().toISOString().split('T')[0];
+            
+            container.innerHTML = loans.map(loan => {
+                const isOverdue = loan.due_date < today && loan.status === 'active';
+                return `
+                    <div class="loan-card ${isOverdue ? 'overdue' : ''}">
+                        <div><strong>${loan.fullname}</strong> (@${loan.username})</div>
+                        <div>Principal: ${formatUGX(loan.principal)} | +25% Interest: ${formatUGX(loan.interest_amount)}</div>
+                        <div>Total Due: ${formatUGX(loan.total_due)} | Remaining: ${formatUGX(loan.remaining_balance)}</div>
+                        <div>Due: ${loan.due_date} ${isOverdue ? '⚠️ OVERDUE' : ''}</div>
+                        <div>Status: ${loan.status}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function calculateLateFees() {
+            const response = await fetch('/api/calculate-late-fees', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' }
+            });
+            const data = await response.json();
+            showAlert(data.message, 'success');
+            loadAllLoans();
+            loadAllLateFees();
+            if (!currentUser.is_admin) loadLateFeesSummary();
+        }
+
+        async function loadAllLateFees() {
+            const response = await fetch('/api/late-fees-summary');
+            const data = await response.json();
+            const container = document.getElementById('lateFeesList');
+            
+            if (data.fees.length === 0) {
+                container.innerHTML = '<p>No unpaid late fees</p>';
+                return;
+            }
+            
+            container.innerHTML = data.fees.map(fee => `
+                <div class="repayment-item" style="flex-direction:column; align-items:flex-start;">
+                    <div>Loan #${fee.loan_id} - ${fee.days_late} days late</div>
+                    <div class="late-fee">${formatUGX(fee.amount)}</div>
+                    <div>Added: ${new Date(fee.created_at).toLocaleDateString()}</div>
+                    <button onclick="waiveLateFee(${fee.id})" style="background:#1a8e2d; color:white; border:none; padding:5px 10px; border-radius:5px;">✓ Waive Fee</button>
+                </div>
+            `).join('');
+        }
+
+        async function waiveLateFee(feeId) {
+            const response = await fetch('/api/admin/waive-late-fee', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ feeId })
+            });
+            const data = await response.json();
+            if (data.success) {
+                showAlert('Late fee waived', 'success');
+                loadAllLateFees();
+                loadAdminUsers();
+                if (!currentUser.is_admin) loadLateFeesSummary();
+            }
+        }
+
+        async function updateBalance(userId) {
+            const amount = parseFloat(document.getElementById(`amount-${userId}`).value);
+            const description = document.getElementById(`desc-${userId}`).value || 'Manual adjustment';
+            if (isNaN(amount)) return showAlert('Enter valid amount', 'error');
+            const response = await fetch('/api/admin/update-balance', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ userId, amount, description })
+            });
+            const data = await response.json();
+            if (data.success) {
+                showAlert(`Balance updated! New: ${formatUGX(data.newBalance)}`, 'success');
+                document.getElementById(`balance-${userId}`).innerHTML = formatUGX(data.newBalance);
+                if (currentUser.id === userId) {
+                    currentUser.balance = data.newBalance;
+                    document.getElementById('userBalance').innerHTML = formatUGX(currentUser.balance);
+                    document.getElementById('balanceDisplay').innerHTML = formatUGX(currentUser.balance);
+                }
+                loadTransactions();
+            }
+        }
+
+        async function deleteUser(userId) {
+            if (!confirm('Delete this user? All their data will be lost.')) return;
+            const response = await fetch('/api/admin/delete-user', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ userId })
+            });
+            const data = await response.json();
+            if (data.success) {
+                showAlert('User deleted', 'success');
+                loadAdminUsers();
+                loadUserSelect();
+            }
+        }
+
+        async function loadPendingRepayments() {
+            const response = await fetch('/api/admin/pending-repayments');
+            const repayments = await response.json();
+            const container = document.getElementById('pendingRepaymentsList');
+            if (repayments.length === 0) {
+                container.innerHTML = '<p>✅ No pending repayments</p>';
+                return;
+            }
+            container.innerHTML = repayments.map(r => `
+                <div class="repayment-item" style="flex-direction:column; align-items:flex-start; gap:10px;">
+                    <div style="display:flex; justify-content:space-between; width:100%;">
+                        <strong>${r.fullname}</strong> (@${r.username})
+                        <span>💰 ${formatUGX(r.amount)}</span>
+                    </div>
+                    <div>📱 ${r.provider} | Phone: ${r.phone_number}</div>
+                    <div>🆔 TXN: ${r.transaction_id}</div>
+                    <div>📅 ${new Date(r.created_at).toLocaleString()}</div>
+                    <div>
+                        <button class="approve-btn" onclick="approveRepayment(${r.id})">✅ Approve</button>
+                        <button class="reject-btn" onclick="rejectRepayment(${r.id})">❌ Reject</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        async function loadAllRepayments() {
+            const response = await fetch('/api/admin/all-repayments');
+            const repayments = await response.json();
+            const container = document.getElementById('allRepaymentsList');
+            container.innerHTML = repayments.map(r => `
+                <div class="repayment-item">
+                    <div><strong>${r.fullname}</strong> - ${r.provider} - ${r.transaction_id}</div>
+                    <div>${formatUGX(r.amount)}</div>
+                    <div class="${r.status}">${r.status.toUpperCase()}</div>
+                    <small>${new Date(r.created_at).toLocaleDateString()}</small>
+                </div>
+            `).join('');
+        }
+
+        async function approveRepayment(id) {
+            const response = await fetch('/api/admin/approve-repayment', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ repaymentId: id })
+            });
+            const data = await response.json();
+            if (data.success) {
+                showAlert('Repayment approved! Balance updated.', 'success');
+                loadPendingRepayments();
+                loadAdminUsers();
+                loadAllRepayments();
+                if (!currentUser.is_admin) loadUserRepayments();
+            }
+        }
+
+        async function rejectRepayment(id) {
+            const response = await fetch('/api/admin/reject-repayment', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ repaymentId: id })
+            });
+            const data = await response.json();
+            if (data.success) {
+                showAlert('Repayment rejected.', 'success');
+                loadPendingRepayments();
+                loadAllRepayments();
+            }
+        }
+
+        async function logout() {
+            await fetch('/api/logout', { method: 'POST' });
+            currentUser = null;
+            document.getElementById('authContainer').style.display = 'flex';
+            document.getElementById('appContainer').style.display = 'none';
+            showLogin();
+        }
+
+        loadApp();
+    </script>
+</body>
+</html>
